@@ -136,6 +136,9 @@ expectNothing(long h, const std::string &what)
 int
 main(int argc, char *argv[])
 {
+  // Unbuffered: if the test is stopped, what it printed is not lost
+  setvbuf(stdout, NULL, _IONBF, 0);
+
   if (argc < 2) {
     fprintf(stderr, "Usage: %s <path to the driver>\n", argv[0]);
     return 2;
@@ -267,5 +270,6 @@ main(int argc, char *argv[])
   }
 
   printf("\n%d passed, %d failed\n", g_passed, g_failed);
+  printf("Leaving the test program\n");
   return g_failed ? 1 : 0;
 }
