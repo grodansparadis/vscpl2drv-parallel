@@ -7,6 +7,8 @@ tagged, rename **Unreleased** to the version and date, and start a new
 
 ## Unreleased
 
+## v2026.12.7 - 2026-12-15
+
 - Fix (Windows): VSCPOpen hung. The handle map mutex is a pthreads mutex, but it was locked with LOCK_MUTEX, which waits on a Windows HANDLE there (the static initializer is the current process pseudo-handle, so the wait never ended)
 - Fix (Windows): VSCPRead took an event from the empty receive queue when the wait timed out (vscp_sem_wait gives ETIMEDOUT, not -1, on Windows), which hung or corrupted the queue. It also never takes from an empty queue now (CANAL_ERROR_FIFO_EMPTY). The test fails after 120 s instead of hanging
 - Docs: "Several ports" in the configuration page (one driver instance per port, how to tell the outputs apart)
