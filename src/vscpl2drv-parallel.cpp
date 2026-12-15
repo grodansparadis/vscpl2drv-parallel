@@ -56,8 +56,10 @@ _fini() __attribute__((destructor));
 // This map holds driver handles/objects
 static std::map<long, CParallelDrv *> g_ifMap;
 
-// Mutex for the map object. Initialised statically: _init() below is only
-// called on Linux, and Windows has no shared object constructor.
+// Mutex for the map object: a pthreads mutex on Linux and Windows, locked
+// with pthread_mutex_lock (LOCK_MUTEX takes a Windows HANDLE on Windows).
+// Initialised statically: _init() below is only called on Linux, and
+// Windows has no shared object constructor.
 static pthread_mutex_t g_mapMutex = PTHREAD_MUTEX_INITIALIZER;
 
 ////////////////////////////////////////////////////////////////////////////
@@ -82,7 +84,7 @@ _fini()
     return;
 
   // Remove orphan objects
-  LOCK_MUTEX(g_mapMutex);
+  pthread_mutex_lock(&g_mapMutex);
 
   for (std::map<long, CParallelDrv *>::iterator it = g_ifMap.begin(); it != g_ifMap.end(); ++it) {
 
@@ -95,7 +97,7 @@ _fini()
 
   g_ifMap.clear(); // Remove all items
 
-  UNLOCK_MUTEX(g_mapMutex);
+  pthread_mutex_unlock(&g_mapMutex);
   pthread_mutex_destroy(&g_mapMutex);
 }
 
@@ -109,7 +111,7 @@ addDriverObject(CParallelDrv *pif)
   std::map<long, CParallelDrv *>::iterator it;
   long h = 0;
 
-  LOCK_MUTEX(g_mapMutex);
+  pthread_mutex_lock(&g_mapMutex);
 
   // Find free handle
   while (true) {
@@ -121,7 +123,7 @@ addDriverObject(CParallelDrv *pif)
   g_ifMap[h] = pif;
   h += 1681;
 
-  UNLOCK_MUTEX(g_mapMutex);
+  pthread_mutex_unlock(&g_mapMutex);
 
   return h;
 }
@@ -164,7 +166,7 @@ removeDriverObject(long h)
     return;
   }
 
-  LOCK_MUTEX(g_mapMutex);
+  pthread_mutex_lock(&g_mapMutex);
   it = g_ifMap.find(idx);
   if (it != g_ifMap.end()) {
     CParallelDrv *pObj = it->second;
@@ -174,7 +176,7 @@ removeDriverObject(long h)
     }
     g_ifMap.erase(it);
   }
-  UNLOCK_MUTEX(g_mapMutex);
+  pthread_mutex_unlock(&g_mapMutex);
 }
 
 ///////////////////////////////////////////////////////////////////////////////

@@ -7,6 +7,7 @@ tagged, rename **Unreleased** to the version and date, and start a new
 
 ## Unreleased
 
+- Fix (Windows): VSCPOpen hung. The handle map mutex is a pthreads mutex, but it was locked with LOCK_MUTEX, which waits on a Windows HANDLE there (the static initializer is the current process pseudo-handle, so the wait never ended)
 - Fix (Windows): VSCPRead took an event from the empty receive queue when the wait timed out (vscp_sem_wait gives ETIMEDOUT, not -1, on Windows), which hung or corrupted the queue. It also never takes from an empty queue now (CANAL_ERROR_FIFO_EMPTY). The test fails after 120 s instead of hanging
 - Docs: "Several ports" in the configuration page (one driver instance per port, how to tell the outputs apart)
 - New driver, built on vscpl2drv-template: CLASS1.CONTROL TurnOn/TurnOff set and clear the data pins D0-D7 of a PC parallel port (index = pin, from `index-offset`; zone and subzone must match, 255 = all). CLASS2.LEVEL1.CONTROL with the driver's GUID does the same. After each change the driver sends CLASS1.INFORMATION On/Off for the pin (`report-state`), and optionally the state of all pins when it starts (`report-on-start`). `initial-value` and `close-value` set the pins when the driver starts and stops
