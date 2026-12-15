@@ -28,6 +28,48 @@ Add the driver to the level II driver section of the VSCP daemon configuration f
 | `path-config` | Path to the driver configuration file (described below). |
 | `guid` | GUID of the driver instance. The driver's state events carry it, and [CLASS2.LEVEL1.CONTROL](./using.md#addressing-the-driver-by-its-guid) events must be addressed to it. |
 
+## Several ports
+
+One driver instance drives one port. For a computer with several parallel ports, load the driver once per port, each with its own configuration file, its own GUID and its own `device`:
+
+```json
+"drivers" : {
+  "level2" : [
+    {
+      "enable" : true,
+      "name" : "parallel1",
+      "path-driver" : "/var/lib/vscp/drivers/level2/libvscpl2drv-parallel.so",
+      "path-config" : "/etc/vscp/parallel1.json",
+      "guid" : "FF:FF:FF:FF:FF:FF:FF:FC:88:99:AA:BB:CC:DD:00:01"
+    },
+    {
+      "enable" : true,
+      "name" : "parallel2",
+      "path-driver" : "/var/lib/vscp/drivers/level2/libvscpl2drv-parallel.so",
+      "path-config" : "/etc/vscp/parallel2.json",
+      "guid" : "FF:FF:FF:FF:FF:FF:FF:FC:88:99:AA:BB:CC:DD:00:02"
+    }
+  ]
+}
+```
+
+**The device of each port**
+
+* Linux: `/dev/parport0`, `/dev/parport1` and so on. A PCI/PCIe card usually comes after the built-in port; `dmesg | grep parport` lists the ports the kernel found.
+* Windows: the I/O address of each port. A card's address is in Device Manager (the port's properties, *Resources*, the first *I/O Range*); use that number, not LPT1/LPT2.
+
+**Telling the outputs apart**
+
+* `index-offset`: give the first port 0 and the second 8. The sixteen outputs then have the indexes 0-15 in one zone. This is usually the simplest.
+* `zone` or `subzone`: the same indexes 0-7 on both ports, but each port in its own zone or subzone.
+* The GUID: [CLASS2.LEVEL1.CONTROL](./using.md#addressing-the-driver-by-its-guid) addressed to one instance's GUID.
+
+The state events carry the instance's GUID, index, zone and subzone, so it is always clear which port a pin is on.
+
+For the first example, */etc/vscp/parallel1.json* has `"device" : "/dev/parport0"` and `"index-offset" : 0`, and */etc/vscp/parallel2.json* has `"device" : "/dev/parport1"` and `"index-offset" : 8`. TurnOn with index 10 then sets D2 of the second port.
+
+**Logging.** All instances in one program share one logger: the instance opened last decides the log file and the log levels. Give the instances the same `logging` settings.
+
 ## Driver configuration file
 
 Linux:
