@@ -7,9 +7,13 @@ tagged, rename **Unreleased** to the version and date, and start a new
 
 ## Unreleased
 
-- The vscp submodule (vscp) points to the latest vscp master (d75d4f5c6)
-- Added submodule (7c6d272)
-- Moved from main repo. (0af555b)
-- Initial commit (1896c51)
-
-No release has been tagged yet.
+- New driver, built on vscpl2drv-template: CLASS1.CONTROL TurnOn/TurnOff set and clear the data pins D0-D7 of a PC parallel port (index = pin, from `index-offset`; zone and subzone must match, 255 = all). CLASS2.LEVEL1.CONTROL with the driver's GUID does the same. After each change the driver sends CLASS1.INFORMATION On/Off for the pin (`report-state`), and optionally the state of all pins when it starts (`report-on-start`). `initial-value` and `close-value` set the pins when the driver starts and stops
+- Linux: the port is reached through ppdev (`/dev/parportN`), with optional exclusive access; no root rights needed
+- Windows: the port is reached through InpOut32/InpOutx64 (loaded when the port is opened) at the port's I/O address, or LPT1-LPT3
+- `"device" : "simulate"` gives a port in memory, on both systems
+- Test (`ctest`): loads the driver through the Level II driver API with a simulated port and checks the pins and the state events (31 checks)
+- VSCPGetVersion gives the version as 26.12.N (the year in two digits), so it fits in 32 bits; the template's packing overflowed
+- The handle map mutex is initialised statically, so it is also initialised on Windows
+- docsify documentation (install, build, configure, events and pins, FAQ) with a print view and a PDF manual on the docs-latest release and on every release; man page vscpl2drv-parallel(1)
+- CI: Linux and Windows builds with tests, packages and SHA256SUMS; the patch version is bumped on every push; PDF manual workflow
+- The vscp submodule is replaced by a pinned vscp source tarball (FetchContent); the old parcon.c test program (raw I/O ports, root only) is removed

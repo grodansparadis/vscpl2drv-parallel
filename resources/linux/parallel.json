@@ -1,0 +1,26 @@
+{
+    "debug" : false,
+    "write" : false,
+    "rx-filter" : "0,0,0,-,0,0,0,-",
+    "max-queue-size" : 32000,
+    "device" : "/dev/parport0",
+    "exclusive" : false,
+    "zone" : 0,
+    "subzone" : 0,
+    "index-offset" : 0,
+    "initial-value" : 0,
+    "close-value" : -1,
+    "report-state" : true,
+    "report-on-start" : false,
+    "logging" : {
+      "console-enable-log": false,
+      "console-log-level" : "info",
+      "console-pattern" : "[vscpl2drv-parallel %c] [%^%l%$] %v",
+      "file-enable-log": true,
+      "file-log-level" : "info",
+      "file-pattern" : "[vscpl2drv-parallel %c] [%^%l%$] %v",
+      "file-path" : "/var/log/vscp/vscpl2drv-parallel.log",
+      "file-max-size" : 5242880,
+      "file-max-files" : 7
+    }
+}
