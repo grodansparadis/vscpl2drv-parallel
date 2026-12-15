@@ -275,7 +275,13 @@ VSCPRead(long handle, vscpEvent *pEvent, unsigned long timeout)
     return CANAL_ERROR_MEMORY;
   }
 
-  if (-1 == (rv = vscp_sem_wait(&pdrvObj->m_semReceiveQueue, timeout))) {
+  // vscp_sem_wait returns 0 when an event is there. A timeout is -1 with
+  // errno ETIMEDOUT on Linux, but ETIMEDOUT itself on Windows.
+  rv = vscp_sem_wait(&pdrvObj->m_semReceiveQueue, timeout);
+  if (ETIMEDOUT == rv) {
+    return CANAL_ERROR_TIMEOUT;
+  }
+  if (0 != rv) {
     if (ETIMEDOUT == errno) {
       return CANAL_ERROR_TIMEOUT;
     }
@@ -298,6 +304,11 @@ VSCPRead(long handle, vscpEvent *pEvent, unsigned long timeout)
   }
 
   pthread_mutex_lock(&pdrvObj->m_mutexReceiveQueue);
+  if (pdrvObj->m_receiveQueue.empty()) {
+    // Never take from an empty queue (undefined behaviour)
+    pthread_mutex_unlock(&pdrvObj->m_mutexReceiveQueue);
+    return CANAL_ERROR_FIFO_EMPTY;
+  }
   vscpEvent *pLocalEvent = pdrvObj->m_receiveQueue.front();
   pdrvObj->m_receiveQueue.pop_front();
   pthread_mutex_unlock(&pdrvObj->m_mutexReceiveQueue);

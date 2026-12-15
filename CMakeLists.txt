@@ -375,6 +375,8 @@ if(BUILD_TESTING)
   add_dependencies(test-parallel ${PROJECT_NAME})
   add_test(NAME test-parallel
            COMMAND test-parallel $<TARGET_FILE:${PROJECT_NAME}>)
+  # It takes a few seconds: fail rather than hang
+  set_tests_properties(test-parallel PROPERTIES TIMEOUT 120)
   if(WIN32)
     # The driver's DLLs (pthreads, OpenSSL, expat) are next to it
     set_tests_properties(test-parallel PROPERTIES
