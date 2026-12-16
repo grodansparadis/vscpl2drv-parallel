@@ -7,6 +7,8 @@ tagged, rename **Unreleased** to the version and date, and start a new
 
 ## Unreleased
 
+- Fix: VSCPRead failed at once with a timeout of four seconds or more (vscp_sem_wait refuses such waits); it now waits in parts.
+
 ## v2026.12.7 - 2026-12-15
 
 - Fix (Windows): VSCPOpen hung. The handle map mutex is a pthreads mutex, but it was locked with LOCK_MUTEX, which waits on a Windows HANDLE there (the static initializer is the current process pseudo-handle, so the wait never ended)
