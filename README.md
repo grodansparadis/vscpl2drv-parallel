@@ -7,6 +7,8 @@
 
 <img src="./logo.png" width="100">
 
+**Documentation:** <https://grodansparadis.github.io/vscpl2drv-parallel/>
+
   * **Available for**: Linux, Windows
   * **Driver Linux**: libvscpl2drv-parallel.so
   * **Driver Windows**: vscpl2drv-parallel.dll
